@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and attach release assets to (e.g. v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows installers (x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Windows installers
+        shell: pwsh
+        run: npx tauri build --target x86_64-pc-windows-msvc
+
+      - name: Package portable binary and checksums
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.tag || github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          $releaseDir = "src-tauri/target/x86_64-pc-windows-msvc/release"
+          $outDir = "release-assets"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          $nsis = Get-ChildItem "$releaseDir/bundle/nsis/*.exe" -ErrorAction Stop
+          $msi = Get-ChildItem "$releaseDir/bundle/msi/*.msi" -ErrorAction Stop
+          $nsis | Copy-Item -Destination $outDir
+          $msi | Copy-Item -Destination $outDir
+
+          $portableDir = "portable-tmp"
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          Copy-Item "$releaseDir/fiveblink.exe" -Destination $portableDir -ErrorAction Stop
+          Copy-Item "LICENSE" -Destination $portableDir
+          Copy-Item "README.md" -Destination $portableDir
+          Compress-Archive -Path "$portableDir/*" -DestinationPath "$outDir/fiveblink_${version}_x64-portable.zip" -Force
+
+          $hashes = Get-ChildItem $outDir -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          }
+          $hashes | Set-Content -Path "$outDir/SHA256SUMS.txt" -Encoding ascii
+
+          Get-ChildItem $outDir | Format-Table Name, Length
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ inputs.tag || github.ref_name }}"
+          $nsisName = (Get-ChildItem "release-assets/*.exe" | Select-Object -First 1).Name
+          $msiName = (Get-ChildItem "release-assets/*.msi" | Select-Object -First 1).Name
+          $zipName = (Get-ChildItem "release-assets/*.zip" | Select-Object -First 1).Name
+
+          $notesLines = @(
+            '### Downloads (Windows 11 x64)',
+            "- **Installer (``.exe``):** ``$nsisName`` — recommended NSIS installer.",
+            "- **Windows Installer (``.msi``):** ``$msiName`` — MSI package.",
+            "- **Portable (``.zip``):** ``$zipName`` — extract and run ``fiveblink.exe`` (statically linked WebView2 loader, no install required).",
+            '- **Checksums:** `SHA256SUMS.txt` (SHA-256).',
+            '',
+            '> **Note:** Releases are unsigned open-source builds. Windows SmartScreen may display an "Unknown publisher" prompt on first launch; verify the checksum above before running.'
+          )
+          $notes = $notesLines -join "`n"
+          $notesPath = "release-notes.md"
+          Set-Content -Path $notesPath -Value $notes -Encoding utf8
+
+          $exists = $false
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) { $exists = $true }
+
+          $files = Get-ChildItem "release-assets" -File | Select-Object -ExpandProperty FullName
+          if ($exists) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "fiveblink $tag" --notes-file $notesPath
+          }

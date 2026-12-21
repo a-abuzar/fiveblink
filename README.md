@@ -4,6 +4,17 @@ A lightweight, open-source Windows 11 system tray app that displays non-blocking
 
 Built with **Tauri v2** (Rust + WebView2 + vanilla HTML/CSS/TypeScript). No accounts, no cloud, no telemetry.
 
+## Download
+
+Grab the latest Windows 11 (x64) build from [GitHub Releases](https://github.com/a-abuzar/fiveblink/releases/latest):
+
+- **NSIS installer (`.exe`)** — recommended standard install
+- **Windows Installer (`.msi`)** — MSI package
+- **Portable (`.zip`)** — extract and run `fiveblink.exe` directly without installing
+- **`SHA256SUMS.txt`** — SHA-256 checksums for all release artifacts
+
+*(Releases are built automatically via GitHub Actions with MSVC static WebView2 loader linking. Because they are unsigned open-source builds, SmartScreen may show an "Unknown publisher" prompt on first run.)*
+
 ## Features
 
 - **Strict Click-Through Transparent Overlay**
