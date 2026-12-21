@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fiveblink</title>
+    <link rel="stylesheet" href="/src/settings.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-iris"></span>
+          </div>
+          <div>
+            <h1 class="brand-title">fiveblink</h1>
+            <p id="status-subtitle" class="brand-sub">Checking status…</p>
+          </div>
+        </div>
+
+        <label class="master-switch" aria-label="Toggle active blink reminders">
+          <input id="toggle-enabled" type="checkbox" />
+          <span class="switch-track">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </header>
+
+      <section class="preview-card" aria-label="Live visual cue preview">
+        <div class="monitor-bezel">
+          <div class="monitor-screen">
+            <div class="mock-chrome">
+              <span class="mock-dot"></span>
+              <span class="mock-dot"></span>
+              <span class="mock-line short"></span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-sidebar"></div>
+              <div class="mock-editor">
+                <span class="mock-code w70"></span>
+                <span class="mock-code w90"></span>
+                <span class="mock-code w55"></span>
+                <span class="mock-code w80"></span>
+                <span class="mock-code w45"></span>
+              </div>
+            </div>
+            <div id="preview-vignette" class="preview-layer preview-vignette" aria-hidden="true"></div>
+            <div id="preview-border" class="preview-layer preview-border" aria-hidden="true"></div>
+          </div>
+          <div class="monitor-stand" aria-hidden="true"></div>
+        </div>
+
+        <div class="preview-bar">
+          <span id="preview-meta" class="mono-meta">Both · 15s · 8%</span>
+          <div class="preview-actions">
+            <button id="btn-test-regular" class="chip-btn" type="button">Test pulse</button>
+            <button id="btn-test-break" class="chip-btn ghost" type="button">20-20-20</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="heading-visual">
+        <h2 id="heading-visual" class="section-label">Visual cue</h2>
+
+        <div class="control-block">
+          <div class="control-head">
+            <span class="control-title">Cue mode</span>
+          </div>
+          <div id="cue-mode-group" class="segmented" role="radiogroup" aria-label="Cue mode">
+            <button type="button" class="seg-btn" data-mode="border" role="radio" aria-checked="false">
+              Border
+            </button>
+            <button type="button" class="seg-btn" data-mode="vignette" role="radio" aria-checked="false">
+              Vignette
+            </button>
+            <button type="button" class="seg-btn" data-mode="both" role="radio" aria-checked="true">
+              Both
+            </button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="control-head">
+            <span class="control-title">Cadence</span>
+            <span class="mono-val" id="cadence-readout">15s</span>
+          </div>
+          <div id="cadence-group" class="cadence-row" role="radiogroup" aria-label="Reminder cadence">
+            <button type="button" class="cad-btn" data-cadence="5" role="radio" aria-checked="false">5s</button>
+            <button type="button" class="cad-btn" data-cadence="10" role="radio" aria-checked="false">10s</button>
+            <button type="button" class="cad-btn" data-cadence="15" role="radio" aria-checked="true">15s</button>
+            <button type="button" class="cad-btn" data-cadence="20" role="radio" aria-checked="false">20s</button>
+            <button type="button" class="cad-btn" data-cadence="30" role="radio" aria-checked="false">30s</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="control-head">
+            <label for="slider-intensity" class="control-title">Intensity</label>
+            <span class="mono-val" id="intensity-readout">8%</span>
+          </div>
+          <input
+            id="slider-intensity"
+            class="range-input"
+            type="range"
+            min="2"
+            max="15"
+            step="1"
+            value="8"
+          />
+        </div>
+
+        <div class="control-row split">
+          <div class="tint-wrap">
+            <span class="control-title">Tint</span>
+            <div class="swatch-row" id="swatch-group">
+              <button type="button" class="swatch" data-color="#7dd3fc" aria-label="Cool cyan" style="--sw: #7dd3fc"></button>
+              <button type="button" class="swatch" data-color="#e6eef5" aria-label="Soft white" style="--sw: #e6eef5"></button>
+              <button type="button" class="swatch" data-color="#99f6e4" aria-label="Seafoam" style="--sw: #99f6e4"></button>
+              <button type="button" class="swatch" data-color="#c4b5fd" aria-label="Soft violet" style="--sw: #c4b5fd"></button>
+              <button type="button" class="swatch" data-color="#fde68a" aria-label="Warm amber" style="--sw: #fde68a"></button>
+              <label class="swatch-picker" title="Custom tint color">
+                <input id="input-tint-custom" type="color" value="#7dd3fc" aria-label="Custom tint color" />
+                <span aria-hidden="true">+</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="width-wrap" id="border-width-control">
+            <span class="control-title">Edge</span>
+            <div class="mini-seg" role="radiogroup" aria-label="Border width">
+              <button type="button" class="mini-btn" data-width="1" role="radio" aria-checked="false">1px</button>
+              <button type="button" class="mini-btn" data-width="2" role="radio" aria-checked="true">2px</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="heading-smart">
+        <h2 id="heading-smart" class="section-label">Smart pause &amp; rhythm</h2>
+
+        <label class="toggle-row">
+          <span>
+            <span class="row-title">Pause on idle</span>
+            <span class="row-desc">Stop cues after 30s with no mouse or keyboard input</span>
+          </span>
+          <input id="toggle-idle" type="checkbox" class="row-check" />
+          <span class="switch-track sm"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <span class="row-title">Pause on fullscreen</span>
+            <span class="row-desc">Disable over exclusive fullscreen, videos, or presentations</span>
+          </span>
+          <input id="toggle-fullscreen" type="checkbox" class="row-check" />
+          <span class="switch-track sm"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <span class="row-title">20-20-20 break pulse <span id="break-countdown" class="inline-badge hidden">20:00</span></span>
+            <span class="row-desc">2s double-pulse every 20 active minutes</span>
+          </span>
+          <input id="toggle-202020" type="checkbox" class="row-check" />
+          <span class="switch-track sm"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <span class="row-title">All monitors <span id="monitor-badge" class="inline-badge">1</span></span>
+            <span class="row-desc">Render separate overlays across every connected display</span>
+          </span>
+          <input id="toggle-monitors" type="checkbox" class="row-check" />
+          <span class="switch-track sm"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <span class="row-title">Respect reduced motion <span id="reduced-motion-badge" class="inline-badge hidden">OS on</span></span>
+            <span class="row-desc">Use a slower, single gentle fade when OS prefers it</span>
+          </span>
+          <input id="toggle-reduced-motion" type="checkbox" class="row-check" />
+          <span class="switch-track sm"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <span class="row-title">Launch at startup</span>
+            <span class="row-desc">Start silently in the system tray when signing in</span>
+          </span>
+          <input id="toggle-autostart" type="checkbox" class="row-check" />
+          <span class="switch-track sm"><span class="switch-thumb"></span></span>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <button id="btn-open-config" class="link-btn" type="button" title="Open local JSON config directory">
+          Open config folder
+        </button>
+        <button id="btn-quit" class="link-btn danger" type="button">Quit</button>
+      </footer>
+    </main>
+    <script type="module" src="/src/settings.ts"></script>
+  </body>
+</html>
