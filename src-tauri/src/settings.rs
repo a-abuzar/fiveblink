@@ -9,18 +9,13 @@ pub const DEFAULT_IDLE_TIMEOUT_SECONDS: u32 = 30;
 pub const MIN_INTENSITY: f64 = 0.02;
 pub const MAX_INTENSITY: f64 = 0.15;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CueMode {
     Border,
     Vignette,
+    #[default]
     Both,
-}
-
-impl Default for CueMode {
-    fn default() -> Self {
-        Self::Both
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

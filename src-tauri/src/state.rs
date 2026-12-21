@@ -2,19 +2,14 @@ use crate::settings::Settings;
 use serde::{Deserialize, Serialize};
 use std::sync::{Condvar, Mutex};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PauseReason {
+    #[default]
     None,
     Manual,
     Idle,
     Fullscreen,
-}
-
-impl Default for PauseReason {
-    fn default() -> Self {
-        Self::None
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,12 +93,6 @@ impl AppState {
                 config_path: guard.config_path.clone(),
             },
         }
-    }
-
-    pub fn notify_scheduler(&self) {
-        let mut guard = self.inner.lock().expect("state mutex poisoned");
-        guard.scheduler_dirty = true;
-        self.wake.notify_all();
     }
 
     pub fn request_shutdown(&self) {

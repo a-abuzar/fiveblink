@@ -309,7 +309,7 @@ fn spawn_scheduler(app: AppHandle) {
                         guard = state.inner.lock().expect("state mutex poisoned");
                     }
                     if !guard.shutdown && !guard.scheduler_dirty {
-                        let _ = state.wake.wait(guard);
+                        drop(state.wake.wait(guard));
                     }
                     last_tick = Instant::now();
                     continue;
@@ -390,7 +390,7 @@ fn spawn_scheduler(app: AppHandle) {
                 let state = app.state::<AppState>();
                 let guard = state.inner.lock().expect("state mutex poisoned");
                 if !guard.shutdown && !guard.scheduler_dirty {
-                    let _ = state.wake.wait_timeout(guard, POLL_INTERVAL);
+                    drop(state.wake.wait_timeout(guard, POLL_INTERVAL));
                 }
             }
         })
