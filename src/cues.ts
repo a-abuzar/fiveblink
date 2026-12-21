@@ -8,6 +8,9 @@ export interface CueVisualConfig {
   respectReducedMotion: boolean;
 }
 
+export const MIN_INTENSITY = 0.05;
+export const MAX_INTENSITY = 1.0;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -22,7 +25,7 @@ export function hexToRgb(hex: string): [number, number, number] {
           .join('')
       : clean;
   if (!/^[0-9a-fA-F]{6}$/.test(full)) {
-    return [125, 211, 252]; // fallback cool cyan
+    return [125, 211, 252];
   }
   const n = Number.parseInt(full, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -42,14 +45,18 @@ export function applyCueStyles(
   scaleGlow = 1
 ): void {
   const [r, g, b] = hexToRgb(config.tintColor);
-  const width = clamp(Math.round(config.borderWidthPx), 1, 2);
+  const width = clamp(Math.round(config.borderWidthPx), 1, 6);
+  const glowAlpha = Math.min(1, 0.58 * scaleGlow);
+  const tightAlpha = Math.min(1, 0.85 * scaleGlow);
   borderEl.style.setProperty('--cue-border-width', `${width}px`);
   borderEl.style.setProperty('--cue-color', `rgb(${r}, ${g}, ${b})`);
+  borderEl.style.setProperty('--cue-glow', `rgba(${r}, ${g}, ${b}, ${glowAlpha.toFixed(3)})`);
   borderEl.style.setProperty(
-    '--cue-glow',
-    `rgba(${r}, ${g}, ${b}, ${(0.42 * scaleGlow).toFixed(3)})`
+    '--cue-glow-tight',
+    `rgba(${r}, ${g}, ${b}, ${tightAlpha.toFixed(3)})`
   );
-  vignetteEl.style.setProperty('--vignette-peak', '1');
+  // Give the vignette a very faint tint edge wash so it stays readable on dark IDE themes too.
+  vignetteEl.style.setProperty('--cue-tint-soft', `rgba(${r}, ${g}, ${b}, 0.16)`);
 }
 
 export function playCue(
@@ -58,75 +65,77 @@ export function playCue(
   config: CueVisualConfig,
   kind: CueKind
 ): void {
-  // Cancel any in-flight animations so overlapping triggers stay silky smooth.
+  // Cancel any in-flight animations so rapid re-triggers stay smooth.
   for (const anim of borderEl.getAnimations()) anim.cancel();
   for (const anim of vignetteEl.getAnimations()) anim.cancel();
 
   const reduced = config.respectReducedMotion && isOsReducedMotion();
-  const baseIntensity = clamp(config.intensity, 0.02, 0.15);
-  const intensity = reduced ? Math.min(baseIntensity, 0.1) : baseIntensity;
+  const intensity = clamp(config.intensity, MIN_INTENSITY, MAX_INTENSITY);
   const showBorder = config.cueMode === 'border' || config.cueMode === 'both';
   const showVignette = config.cueMode === 'vignette' || config.cueMode === 'both';
 
-  // Slightly warmer tint for the 20-20-20 break cue helps distinguish it peripherally.
-  const cueConfig: CueVisualConfig =
-    kind === 'break_20_20_20'
-      ? { ...config, borderWidthPx: Math.min(2, config.borderWidthPx) }
-      : config;
-  applyCueStyles(borderEl, vignetteEl, cueConfig, kind === 'break_20_20_20' ? 1.35 : 1);
+  // Boost peak slightly for the 20-20-20 break cue while keeping reduced-motion calm.
+  applyCueStyles(borderEl, vignetteEl, config, kind === 'break_20_20_20' ? 1.25 : 1);
 
   if (kind === 'break_20_20_20') {
-    const breakIntensity = Math.min(0.18, intensity * 1.25);
-    const keyframes: Keyframe[] = reduced
-      ? [
-          { opacity: 0, offset: 0 },
-          { opacity: intensity, offset: 0.35 },
-          { opacity: intensity, offset: 0.65 },
-          { opacity: 0, offset: 1 },
-        ]
-      : [
-          { opacity: 0, offset: 0 },
-          { opacity: breakIntensity, offset: 0.2 },
-          { opacity: 0, offset: 0.42 },
-          { opacity: 0, offset: 0.56 },
-          { opacity: breakIntensity, offset: 0.76 },
-          { opacity: 0, offset: 1 },
-        ];
+    const breakBorderPeak = Math.min(1, intensity * 1.2);
+    const breakVigPeak = Math.min(0.95, intensity * 1.15);
+
+    const makeBreakFrames = (peak: number): Keyframe[] =>
+      reduced
+        ? [
+            { opacity: 0, offset: 0 },
+            { opacity: peak, offset: 0.3 },
+            { opacity: peak, offset: 0.68 },
+            { opacity: 0, offset: 1 },
+          ]
+        : [
+            { opacity: 0, offset: 0 },
+            { opacity: peak, offset: 0.18 },
+            { opacity: peak, offset: 0.28 },
+            { opacity: 0, offset: 0.44 },
+            { opacity: 0, offset: 0.54 },
+            { opacity: peak, offset: 0.72 },
+            { opacity: peak, offset: 0.82 },
+            { opacity: 0, offset: 1 },
+          ];
+
     const timing: KeyframeAnimationOptions = {
-      duration: 2000,
+      duration: 2200,
       easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
       fill: 'none',
     };
-    if (showBorder) borderEl.animate(keyframes, timing);
-    if (showVignette) vignetteEl.animate(keyframes, timing);
+    if (showBorder) borderEl.animate(makeBreakFrames(breakBorderPeak), timing);
+    if (showVignette) vignetteEl.animate(makeBreakFrames(breakVigPeak), timing);
     return;
   }
 
-  // Regular peripheral blink cue.
+  // Regular peripheral blink cue with a brief hold at peak so the eye reliably registers it.
   if (showBorder) {
-    const borderDuration = reduced ? 520 : 360;
+    const borderDuration = reduced ? 650 : 480;
     borderEl.animate(
       [
-        { opacity: 0, offset: 0 },
-        { opacity: intensity, offset: 0.46 },
+        { opacity: 0, offset: 0, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' },
+        { opacity: intensity, offset: 0.32 },
+        { opacity: intensity, offset: 0.56, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
         { opacity: 0, offset: 1 },
       ],
       {
         duration: borderDuration,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
         fill: 'none',
       }
     );
   }
 
   if (showVignette) {
-    // Down ~200ms (0.43 * 460ms), then smoothly restore to 0% over ~260ms.
-    const vigDuration = reduced ? 560 : 460;
-    const vigPeak = Math.min(0.18, intensity * 1.0);
+    // Smooth ~200ms eyelid close, brief ~75ms hold, smooth ~245ms reopen.
+    const vigDuration = reduced ? 680 : 520;
+    const vigPeak = Math.min(0.92, intensity * 0.95);
     vignetteEl.animate(
       [
         { opacity: 0, offset: 0, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' },
-        { opacity: vigPeak, offset: 0.435, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+        { opacity: vigPeak, offset: 0.38 },
+        { opacity: vigPeak, offset: 0.52, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
         { opacity: 0, offset: 1 },
       ],
       {

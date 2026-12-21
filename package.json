@@ -1,7 +1,7 @@
 {
   "name": "fiveblink",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight Windows 11 system tray app for non-blocking peripheral blink reminders.",
   "type": "module",
   "scripts": {

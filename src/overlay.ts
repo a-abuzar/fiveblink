@@ -7,12 +7,13 @@ const borderEl = document.getElementById('cue-border');
 const vignetteEl = document.getElementById('cue-vignette');
 
 let currentSettings: Settings = {
+  schemaVersion: 2,
   enabled: true,
   cueMode: 'both',
   cadenceSeconds: 15,
-  intensity: 0.08,
+  intensity: 0.45,
   tintColor: '#7dd3fc',
-  borderWidthPx: 2,
+  borderWidthPx: 3,
   pauseOnIdle: true,
   idleTimeoutSeconds: 30,
   pauseOnFullscreen: true,

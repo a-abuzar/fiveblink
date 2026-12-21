@@ -2,6 +2,7 @@ export type CueMode = 'border' | 'vignette' | 'both';
 export type CueKind = 'regular' | 'break_20_20_20';
 
 export interface Settings {
+  schemaVersion?: number;
   enabled: boolean;
   cueMode: CueMode;
   cadenceSeconds: number;

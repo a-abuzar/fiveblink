@@ -52,7 +52,7 @@
         </div>
 
         <div class="preview-bar">
-          <span id="preview-meta" class="mono-meta">Both · 15s · 8%</span>
+          <span id="preview-meta" class="mono-meta">Both · 15s · 45%</span>
           <div class="preview-actions">
             <button id="btn-test-regular" class="chip-btn" type="button">Test pulse</button>
             <button id="btn-test-break" class="chip-btn ghost" type="button">20-20-20</button>
@@ -97,16 +97,16 @@
         <div class="control-block">
           <div class="control-head">
             <label for="slider-intensity" class="control-title">Intensity</label>
-            <span class="mono-val" id="intensity-readout">8%</span>
+            <span class="mono-val" id="intensity-readout">45%</span>
           </div>
           <input
             id="slider-intensity"
             class="range-input"
             type="range"
-            min="2"
-            max="15"
-            step="1"
-            value="8"
+            min="5"
+            max="100"
+            step="5"
+            value="45"
           />
         </div>
 
@@ -129,8 +129,9 @@
           <div class="width-wrap" id="border-width-control">
             <span class="control-title">Edge</span>
             <div class="mini-seg" role="radiogroup" aria-label="Border width">
-              <button type="button" class="mini-btn" data-width="1" role="radio" aria-checked="false">1px</button>
-              <button type="button" class="mini-btn" data-width="2" role="radio" aria-checked="true">2px</button>
+              <button type="button" class="mini-btn" data-width="2" role="radio" aria-checked="false">2px</button>
+              <button type="button" class="mini-btn" data-width="3" role="radio" aria-checked="true">3px</button>
+              <button type="button" class="mini-btn" data-width="5" role="radio" aria-checked="false">5px</button>
             </div>
           </div>
         </div>
@@ -178,7 +179,7 @@
         <label class="toggle-row">
           <span>
             <span class="row-title">Respect reduced motion <span id="reduced-motion-badge" class="inline-badge hidden">OS on</span></span>
-            <span class="row-desc">Use a slower, single gentle fade when OS prefers it</span>
+            <span class="row-desc">Slower single fade without rapid pulsing (keeps your intensity)</span>
           </span>
           <input id="toggle-reduced-motion" type="checkbox" class="row-check" />
           <span class="switch-track sm"><span class="switch-thumb"></span></span>

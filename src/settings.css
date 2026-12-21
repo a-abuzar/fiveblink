@@ -271,17 +271,31 @@ input:focus-visible + .switch-track {
 }
 
 .preview-border {
-  border: var(--cue-border-width, 2px) solid var(--cue-color, rgb(125, 211, 252));
-  box-shadow: inset 0 0 18px 1px var(--cue-glow, rgba(125, 211, 252, 0.42));
+  border: var(--cue-border-width, 3px) solid var(--cue-color, rgb(125, 211, 252));
+  box-shadow:
+    inset 0 0 10px 1px var(--cue-glow-tight, rgba(125, 211, 252, 0.85)),
+    inset 0 0 28px 3px var(--cue-glow, rgba(125, 211, 252, 0.58));
 }
 
 .preview-vignette {
-  background: radial-gradient(
-    ellipse 78% 72% at 50% 50%,
-    rgba(0, 0, 0, 0) 48%,
-    rgba(0, 0, 0, 0.45) 80%,
-    rgba(0, 0, 0, 1) 100%
-  );
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.25) 14%,
+      rgba(0, 0, 0, 0) 28%,
+      rgba(0, 0, 0, 0) 72%,
+      rgba(0, 0, 0, 0.25) 86%,
+      rgba(0, 0, 0, 0.72) 100%
+    ),
+    radial-gradient(
+      ellipse farthest-corner at 50% 50%,
+      rgba(0, 0, 0, 0) 32%,
+      rgba(0, 0, 0, 0.42) 64%,
+      rgba(0, 0, 0, 0.88) 88%,
+      rgba(0, 0, 0, 1) 100%
+    );
+  box-shadow: inset 0 0 20px 1px var(--cue-tint-soft, rgba(125, 211, 252, 0.16));
 }
 
 .monitor-stand {
@@ -538,13 +552,13 @@ input:focus-visible + .switch-track {
 
 .mini-seg {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 2px;
   background: var(--bg);
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  width: 82px;
+  width: 118px;
 }
 
 .mini-btn {

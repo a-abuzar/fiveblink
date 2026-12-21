@@ -21,11 +21,11 @@ Grab the latest Windows 11 (x64) build from [GitHub Releases](https://github.com
   - Covers the primary monitor (with an optional **All monitors** mode that spawns independent overlays per display to avoid mixed-DPI stretching).
   - Frameless, transparent, always-on-top, hidden from taskbar and Alt+Tab.
   - Enforces Win32 extended styles (`WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`) alongside `pointer-events: none` in CSS.
-- **Two Gentle Peripheral Cues**
-  - **Subtle Border Pulse:** A 1–2px screen-edge border with a soft feathered glow fading smoothly over ~360ms in a customizable tint (default cool cyan `#7dd3fc`).
-  - **Vignette Dim Blink:** A radial edge vignette that dims the periphery over ~200ms and smoothly restores to 0%, leaving central text completely crisp.
+- **Two Noticeable, Smooth Peripheral Cues**
+  - **Subtle Border Pulse:** A 2–5px screen-edge border (3px default) with a layered inward glow fading smoothly over `480ms` in a customizable tint (default cool cyan `#7dd3fc`).
+  - **Vignette Dim Blink:** A `farthest-corner` radial vignette plus top/bottom eyelid dim bands and a faint outer tint wash (visible on both light web pages and dark IDEs/terminals), fading down over ~200ms and restoring smoothly to 0% while keeping center text crisp.
   - **Both:** Runs both cues together.
-  - Adjustable intensity (`2%`–`15%`), `prefers-reduced-motion` support, and an optional **20-20-20 mode** (a calm 2-second double-pulse every 20 active minutes).
+  - Adjustable intensity (`5%`–`100%`, default `45%`), `prefers-reduced-motion` support (slower single fade without reducing your chosen intensity), and an optional **20-20-20 mode** (a calm 2.2-second double-pulse every 20 active minutes).
 - **System Tray Controls**
   - Visual tray icon states: **active** (open eye, cyan iris), **manually paused** (closed lid), and **auto-paused** (amber indicator).
   - Right-click menu for Active/Paused toggle, preview pulse, Cue Mode, Cadence (`5s`, `10s`, `15s` default, `20s`, `30s`), Pause on Idle, Pause on Fullscreen, 20-20-20 mode, Launch at Windows Startup, Open Settings, and Quit.
@@ -88,8 +88,8 @@ npm run tauri build
 
 Outputs are created under `src-tauri/target/release/bundle/` (or `src-tauri/target/<triple>/release/bundle/` when specifying `--target`):
 
-- **NSIS installer (`.exe`):** `bundle/nsis/fiveblink_0.1.0_x64-setup.exe`
-- **Windows Installer (`.msi`):** `bundle/msi/fiveblink_0.1.0_x64_en-US.msi`
+- **NSIS installer (`.exe`):** `bundle/nsis/fiveblink_0.2.0_x64-setup.exe`
+- **Windows Installer (`.msi`):** `bundle/msi/fiveblink_0.2.0_x64_en-US.msi`
 - **Portable binary:** `src-tauri/target/release/fiveblink.exe`
 
 *(If built with the GNU toolchain `x86_64-pc-windows-gnu`, ensure `WebView2Loader.dll` stays alongside `fiveblink.exe` for portable distribution; the MSVC toolchain links it statically.)*
