@@ -1,5 +1,11 @@
 # fiveblink
 
+> **Status: Abandoned / Archived**
+>
+> This project is no longer maintained or actively developed. I tried using it, but it wasn't useful — instead it felt irritating — and I found no real use case for it.
+>
+> The repository and existing releases remain available as-is for reference.
+
 A lightweight, open-source Windows 11 system tray app that displays non-blocking peripheral blink reminders across all apps — browsers, editors, terminals, and borderless games — without interrupting focus or intercepting input.
 
 Built with **Tauri v2** (Rust + WebView2 + vanilla HTML/CSS/TypeScript). No accounts, no cloud, no telemetry.
